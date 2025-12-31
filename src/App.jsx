@@ -30,6 +30,16 @@ function App() {
     setIsModalOpen (true);
   };
 
+  const abrirModalEditar = (id) => {
+    const nota = notas.find((n) => n.id === id);
+    if (nota) {
+      setTitulo (nota.titulo);
+      setDescripcion(nota.descripcion);
+      setNotaEditando(id);
+      setIsModalOpen(true);
+    }
+  }
+
   const guardarNota = () => {
     if (!titulo.trim() || !descripcion.trim()) return
 
