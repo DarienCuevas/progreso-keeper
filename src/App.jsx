@@ -1,61 +1,65 @@
+import { useEffect, useState } from "react";
 import Header from "./Header";
 import Footer from "./Footer";
 import Note from "./Note";
-import { useEffect, useState } from "react";
-import Modal from "./Modal"
+import Modal from "./Modal";
 
 function App() {
-  const [notas, setNotas] = useState (() => {
+  const [notas, setNotas] = useState(() => {
     const guardadas = localStorage.getItem("misNotas");
     if (guardadas) {
-      return JSON.parse(guardadas)
+      return JSON.parse(guardadas);
     } else {
       return [];
     }
-  })
+  });
 
   useEffect(() => {
-    localStorage.setItem("misNotas", JSON.stringify(notas))
+    localStorage.setItem("misNotas", JSON.stringify(notas));
   }, [notas]);
+
+  
+
   const [isModalOpen, setIsModalOpen] = useState(false);
+  
   const [notaEditando, setNotaEditando] = useState(null);
 
   const [titulo, setTitulo] = useState("");
   const [descripcion, setDescripcion] = useState("");
 
   const abrirModalNueva = () => {
-    setTitulo ("");
-    setDescripcion ("");
-    setNotaEditando (null);
-    setIsModalOpen (true);
+    setTitulo("");
+    setDescripcion("");
+    setNotaEditando(null);
+    setIsModalOpen(true);
   };
 
   const abrirModalEditar = (id) => {
     const nota = notas.find((n) => n.id === id);
     if (nota) {
-      setTitulo (nota.titulo);
+      setTitulo(nota.titulo);
       setDescripcion(nota.descripcion);
       setNotaEditando(id);
       setIsModalOpen(true);
     }
-  }
+  };
 
   const guardarNota = () => {
-    if (!titulo.trim() || !descripcion.trim()) return
+    if (!titulo.trim() || !descripcion.trim()) return;
 
     if (notaEditando) {
       setNotas(
         notas.map((n) =>
-        n.id === notaEditando ? {...n, titulo, descripcion} : n
-      )
+          n.id === notaEditando ? { ...n, titulo, descripcion } : n
+        )
       );
     } else {
       const nuevaNota = {
-        id:Date.now(),
+        id: Date.now(),
         titulo,
         descripcion,
-      } 
-      setNotas([nuevaNota, ... notas]);
+      };
+      setNotas([nuevaNota, ...notas]);
     }
     setIsModalOpen(false);
     setTitulo("");
@@ -64,10 +68,15 @@ function App() {
   };
 
   const borrarNota = (id) => {
-    setNotas(notas.filter((n) => n.id !== id))
-  }
+    setNotas(notas.filter((n) => n.id !== id));
+  };
 
-
+  const cerrarModal = () => {
+    setIsModalOpen(false);
+    setTitulo("");
+    setDescripcion("");
+    setNotaEditando(null);
+  };
 
   return (
     <div>
@@ -76,34 +85,33 @@ function App() {
       <div>
         {notas.map((nota) => (
           <Note
-          key = {nota.id}
-          nota = {nota}
-          onEdit={abrirModalEditar}
-          onDelete={borrarNota}
+            key={nota.id}
+            nota={nota}
+            onEdit={abrirModalEditar}
+            onDelete={borrarNota}
           />
         ))}
 
-        <Modal isOpen = {isModalOpen} onclose = {() => setIsModalOpen(false)}>
+        <Modal isOpen={isModalOpen} onClose={cerrarModal}>
           <h2>{notaEditando ? "Editar nota" : "Nueva Nota"}</h2>
-          <div className="modal-fields">
+          <div className="modal-campo">
             <input
-              type = "text"
+              type="text"
               placeholder="titulo"
-              value = {titulo}
-              onChange={(e) => setTitulo(e.target.value)}>
-            </input>
+              value={titulo}
+              onChange={(e) => setTitulo(e.target.value)}
+            ></input>
             <textarea
               placeholder="Descripcion"
-              value = {descripcion}
-              onChange={(e) => setDescripcion(e.target.value)}>
-            </textarea>
+              value={descripcion}
+              onChange={(e) => setDescripcion(e.target.value)}
+            ></textarea>
           </div>
           <button onClick={guardarNota}>
             {notaEditando ? "Guardar" : "Agregar"}
           </button>
         </Modal>
-      
-      <Footer />
+        <Footer />
       </div>
     </div>
   );
